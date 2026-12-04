@@ -23,6 +23,6 @@
     "@types/react": "19.0.10",
     "@types/react-dom": "19.0.4",
     "@types/react-plotly.js": "2.6.3",
-    "@types/plotly.js": "2.6.3"
+    "@types/plotly.js": "3.0.15"
   }
 }
