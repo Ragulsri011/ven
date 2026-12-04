@@ -1,10 +1,13 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import Optional
 import numpy as np
 import pandas as pd
 import os, json, uuid, csv, io
+from pathlib import Path
 from datetime import datetime, timezone
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
@@ -25,6 +28,10 @@ app.add_middleware(
     CORSMiddleware, allow_origins=allowed_origins,
     allow_credentials=True, allow_methods=["*"], allow_headers=["*"]
 )
+
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if (FRONTEND_DIST / "assets").is_dir():
+    app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
 
 with engine.begin() as conn:
     conn.execute(text("""CREATE TABLE IF NOT EXISTS simulations (
@@ -201,7 +208,11 @@ def build_insights(result, data, module):
     return items
 
 @app.get("/")
-def root(): return {"name":"VentureMind AI","status":"online","docs":"/docs"}
+def root():
+    index = FRONTEND_DIST / "index.html"
+    if index.is_file():
+        return FileResponse(index)
+    return {"name":"VentureMind AI","status":"online","docs":"/docs"}
 
 @app.get("/api/health")
 def health(): return {"status":"healthy","simulation_engine":"ready"}
